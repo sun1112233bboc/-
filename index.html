@@ -6,14 +6,14 @@
   <title>今日塔罗指引 - 信息填写</title>
   <style>
     :root {
-      --bg-top: #091224;
-      --bg-bottom: #1b1038;
-      --panel: rgba(10, 16, 30, 0.76);
-      --panel-border: rgba(241, 211, 140, 0.24);
-      --text-main: #f8f1de;
-      --text-soft: #cfbfdc;
-      --accent: #f1d38c;
-      --accent-strong: #ffefb7;
+      --bg-top: #061326;
+      --bg-bottom: #123a68;
+      --panel: rgba(9, 25, 46, 0.78);
+      --panel-border: rgba(112, 189, 255, 0.26);
+      --text-main: #edf6ff;
+      --text-soft: #b7cae4;
+      --accent: #72bbff;
+      --accent-strong: #c8e5ff;
       --danger: #ff9d9d;
       --shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
     }
@@ -28,8 +28,8 @@
       font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
       color: var(--text-main);
       background:
-        radial-gradient(circle at top, rgba(255, 239, 183, 0.18), transparent 30%),
-        radial-gradient(circle at 20% 20%, rgba(135, 116, 255, 0.12), transparent 25%),
+        radial-gradient(circle at top, rgba(114, 187, 255, 0.2), transparent 30%),
+        radial-gradient(circle at 20% 20%, rgba(79, 151, 255, 0.14), transparent 25%),
         linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
       overflow-x: hidden;
     }
@@ -85,7 +85,7 @@
       display: inline-block;
       width: fit-content;
       padding: 6px 14px;
-      border: 1px solid rgba(241, 211, 140, 0.4);
+      border: 1px solid rgba(114, 187, 255, 0.4);
       border-radius: 999px;
       color: var(--accent);
       letter-spacing: 0.18em;
@@ -125,8 +125,8 @@
     .badge {
       padding: 8px 12px;
       border-radius: 999px;
-      background: rgba(241, 211, 140, 0.1);
-      border: 1px solid rgba(241, 211, 140, 0.16);
+      background: rgba(114, 187, 255, 0.12);
+      border: 1px solid rgba(114, 187, 255, 0.18);
       color: var(--accent-strong);
       font-size: 13px;
     }
@@ -145,7 +145,7 @@
     input,
     select {
       width: 100%;
-      border: 1px solid rgba(241, 211, 140, 0.22);
+      border: 1px solid rgba(114, 187, 255, 0.24);
       background: rgba(255, 255, 255, 0.04);
       color: var(--text-main);
       border-radius: 16px;
@@ -157,9 +157,9 @@
 
     input:focus,
     select:focus {
-      border-color: rgba(255, 239, 183, 0.72);
+      border-color: rgba(200, 229, 255, 0.72);
       transform: translateY(-1px);
-      box-shadow: 0 0 0 4px rgba(255, 239, 183, 0.08);
+      box-shadow: 0 0 0 4px rgba(114, 187, 255, 0.12);
     }
 
     select option {
@@ -188,9 +188,9 @@
     }
 
     .primary {
-      color: #23163d;
-      background: linear-gradient(135deg, #f7e6a6, #f1d38c);
-      box-shadow: 0 14px 24px rgba(241, 211, 140, 0.22);
+      color: #06203f;
+      background: linear-gradient(135deg, #c8e5ff, #72bbff);
+      box-shadow: 0 14px 24px rgba(54, 129, 214, 0.26);
     }
 
     .error {
