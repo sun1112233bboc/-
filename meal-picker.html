@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>今天吃点什么好</title>
+  <style>
+    :root {
+      --bg-1: #fff4df;
+      --bg-2: #ffe4c1;
+      --panel: rgba(255, 252, 246, 0.88);
+      --panel-border: rgba(214, 143, 69, 0.18);
+      --text-main: #53351f;
+      --text-soft: #8a6548;
+      --accent: #ef8c3a;
+      --accent-deep: #d96f1d;
+      --mint: #9dc88d;
+      --shadow: 0 22px 55px rgba(160, 100, 45, 0.18);
+      --danger: #d25757;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at top left, rgba(255, 255, 255, 0.75), transparent 30%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+    }
+
+    .page {
+      width: min(1100px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 36px 0 48px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 22px;
+      animation: float-up 0.7s ease both;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(239, 140, 58, 0.12);
+      color: var(--accent-deep);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+    }
+
+    h1 {
+      margin: 14px 0 10px;
+      font-size: clamp(34px, 5vw, 62px);
+      line-height: 1.08;
+    }
+
+    .hero p {
+      max-width: 720px;
+      margin: 0 auto;
+      color: var(--text-soft);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+      padding: 28px;
+      animation: float-up 0.9s ease both;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 28px;
+    }
+
+    .section-desc {
+      margin: 0 0 20px;
+      color: var(--text-soft);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .field {
+      margin-bottom: 22px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 12px;
+      color: var(--accent-deep);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    input[type="date"] {
+      width: 100%;
+      border: 1px solid rgba(217, 111, 29, 0.18);
+      background: #fffdfa;
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 16px;
+      color: var(--text-main);
+      outline: none;
+      transition: 0.25s ease;
+    }
+
+    input[type="date"]:focus {
+      border-color: rgba(217, 111, 29, 0.5);
+      box-shadow: 0 0 0 4px rgba(239, 140, 58, 0.12);
+    }
+
+    .date-picker-shell {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 164px;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .date-display-btn,
+    .date-action-btn {
+      border: 0;
+      min-height: 78px;
+      padding: 0 20px;
+      border-radius: 24px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .date-display-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: linear-gradient(160deg, #ffbd6f, #ef8c3a);
+      color: #fffaf2;
+      box-shadow: 0 14px 26px rgba(239, 140, 58, 0.22);
+    }
+
+    .date-display-day {
+      font-size: 30px;
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .date-display-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.35;
+      text-align: left;
+    }
+
+    .date-display-text {
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0.92;
+    }
+
+    .date-display-week {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .date-action-btn {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(217, 111, 29, 0.16);
+      color: var(--accent-deep);
+      box-shadow: 0 10px 20px rgba(160, 100, 45, 0.08);
+    }
+
+    .date-display-btn:hover,
+    .date-action-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .date-picker-shell.active .date-display-btn,
+    .date-picker-shell.active .date-action-btn {
+      box-shadow: 0 0 0 4px rgba(239, 140, 58, 0.10);
+    }
+
+    .date-picker-shell input[type="date"] {
+      position: absolute;
+      width: 0;
+      height: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .choice-btn {
+      border: 0;
+      min-height: 76px;
+      border-radius: 22px;
+      background: #fffdfa;
+      color: var(--text-main);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(160, 100, 45, 0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .choice-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .choice-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+      color: #fff9f1;
+      box-shadow: 0 14px 26px rgba(217, 111, 29, 0.22);
+    }
+
+    .actions {
+      margin-top: 28px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 18px 28px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .primary-btn:hover,
+    .secondary-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #ffb35c, #ef8c3a);
+      color: #fffaf2;
+      box-shadow: 0 16px 28px rgba(239, 140, 58, 0.24);
+    }
+
+    .secondary-btn {
+      background: rgba(157, 200, 141, 0.18);
+      color: #4a6940;
+      border: 1px solid rgba(157, 200, 141, 0.4);
+    }
+
+    .error {
+      min-height: 24px;
+      margin-top: 12px;
+      color: var(--danger);
+      font-size: 14px;
+    }
+
+    .result-card,
+    .blessing-card {
+      border-radius: 24px;
+      padding: 22px;
+      background: #fffdfa;
+      border: 1px solid rgba(214, 143, 69, 0.12);
+    }
+
+    .result-card {
+      margin-bottom: 18px;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .meta-item {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 228, 193, 0.34);
+    }
+
+    .meta-item span {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text-soft);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+    }
+
+    .meal-name {
+      margin: 6px 0 10px;
+      font-size: 34px;
+      color: var(--accent-deep);
+    }
+
+    .reason,
+    .blessing-text {
+      line-height: 1.8;
+      font-size: 15px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(157, 200, 141, 0.18);
+      color: #4a6940;
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .blessing-card {
+      background: linear-gradient(180deg, rgba(255, 247, 235, 1), rgba(250, 255, 244, 1));
+    }
+
+    @keyframes float-up {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .choice-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .meta {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .page {
+        width: min(100% - 18px, 1100px);
+        padding-top: 20px;
+      }
+
+      .panel {
+        padding: 20px;
+      }
+
+      .choice-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .choice-btn {
+        min-height: 68px;
+        font-size: 17px;
+      }
+
+      .primary-btn,
+      .secondary-btn {
+        width: 100%;
+      }
+
+      .date-picker-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .date-actions {
+        justify-content: stretch;
+      }
+
+      .date-action-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <span class="eyebrow">Meal Picker</span>
+      <h1>今天吃点什么好</h1>
+      <p>手动选择今天的日期、天气和想吃的类型，让页面根据天气帮你挑一顿更合适的饭，再送你一句暖暖的今日寄语。</p>
+    </section>
+
+    <section class="layout">
+      <div class="panel">
+        <h2 class="section-title">填写今天的用餐条件</h2>
+        <p class="section-desc">先选日期，再选天气和你当前更偏好的餐类。按钮做得更大，手机和电脑都方便直接点。</p>
+
+        <div class="field">
+          <label for="meal-date">请选择今日日期</label>
+          <div class="date-picker-shell" id="date-picker-shell" aria-label="今日日期选择区域">
+            <button class="date-display-btn" type="button" id="date-display-btn">
+              <span class="date-display-day" id="date-display-day">--</span>
+              <span class="date-display-meta">
+                <span class="date-display-text" id="date-display-text">未选择日期</span>
+                <span class="date-display-week" id="date-display-week">星期</span>
+              </span>
+            </button>
+            <button class="date-action-btn" type="button" id="pick-date-btn">选择日期</button>
+            <input id="meal-date" type="date">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>请选择当前天气</label>
+          <div class="choice-grid" id="weather-grid">
+            <button class="choice-btn" type="button" data-weather="晴天">晴天</button>
+            <button class="choice-btn" type="button" data-weather="多云">多云</button>
+            <button class="choice-btn" type="button" data-weather="阴天">阴天</button>
+            <button class="choice-btn" type="button" data-weather="下雨">下雨</button>
+            <button class="choice-btn" type="button" data-weather="下雪">下雪</button>
+            <button class="choice-btn" type="button" data-weather="刮风">刮风</button>
+            <button class="choice-btn" type="button" data-weather="寒冷">寒冷</button>
+            <button class="choice-btn" type="button" data-weather="炎热">炎热</button>
+            <button class="choice-btn" type="button" data-weather="闷热">闷热</button>
+            <button class="choice-btn" type="button" data-weather="降温">降温</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>今天更想吃哪一类</label>
+          <div class="choice-grid" id="meal-grid">
+            <button class="choice-btn" type="button" data-meal="火锅">火锅</button>
+            <button class="choice-btn" type="button" data-meal="炒菜">炒菜</button>
+            <button class="choice-btn" type="button" data-meal="烤肉">烤肉</button>
+            <button class="choice-btn" type="button" data-meal="面食">面食</button>
+            <button class="choice-btn" type="button" data-meal="快餐">快餐</button>
+            <button class="choice-btn" type="button" data-meal="粥类">粥类</button>
+            <button class="choice-btn" type="button" data-meal="麻辣烫">麻辣烫</button>
+            <button class="choice-btn" type="button" data-meal="轻食">轻食</button>
+            <button class="choice-btn" type="button" data-meal="盖饭">盖饭</button>
+            <button class="choice-btn" type="button" data-meal="饺子">饺子</button>
+            <button class="choice-btn" type="button" data-meal="砂锅">砂锅</button>
+            <button class="choice-btn" type="button" data-meal="汤饭">汤饭</button>
+            <button class="choice-btn" type="button" data-meal="汉堡">汉堡</button>
+            <button class="choice-btn" type="button" data-meal="炸鸡">炸鸡</button>
+            <button class="choice-btn" type="button" data-meal="日料">日料</button>
+            <button class="choice-btn" type="button" data-meal="米线">米线</button>
+            <button class="choice-btn" type="button" data-meal="螺蛳粉">螺蛳粉</button>
+            <button class="choice-btn" type="button" data-meal="披萨">披萨</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary-btn" type="button" id="generate-btn">帮我推荐今天吃什么</button>
+          <button class="primary-btn" type="button" id="random-btn">完全随机帮我选</button>
+          <button class="secondary-btn" type="button" id="reset-btn">重新选择</button>
+        </div>
+        <div class="error" id="error-message"></div>
+      </div>
+
+      <div class="panel">
+        <h2 class="section-title">今日推荐结果</h2>
+        <p class="section-desc">结合天气与偏好，给你一个更容易做决定的答案。</p>
+
+        <div class="result-card">
+          <div class="meta">
+            <div class="meta-item">
+              <span>日期</span>
+              <strong id="result-date">-</strong>
+            </div>
+            <div class="meta-item">
+              <span>天气</span>
+              <strong id="result-weather">-</strong>
+            </div>
+          </div>
+          <div class="tag" id="result-tag">等待推荐</div>
+          <h3 class="meal-name" id="result-meal">还没决定也没关系</h3>
+          <div class="reason" id="result-reason">选好日期、天气和餐类后，点击左侧按钮，我会帮你推荐今天更适合吃什么。</div>
+        </div>
+
+        <div class="blessing-card">
+          <div class="tag">今日寄语</div>
+          <div class="blessing-text" id="result-message">好好吃饭，就是认真照顾今天的自己。愿你吃得满足，也带着好心情继续出发。</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const weatherGrid = document.getElementById("weather-grid");
+    const mealGrid = document.getElementById("meal-grid");
+    const generateBtn = document.getElementById("generate-btn");
+    const randomBtn = document.getElementById("random-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const errorMessage = document.getElementById("error-message");
+    const mealDate = document.getElementById("meal-date");
+    const datePickerShell = document.getElementById("date-picker-shell");
+    const dateDisplayBtn = document.getElementById("date-display-btn");
+    const dateDisplayDay = document.getElementById("date-display-day");
+    const dateDisplayText = document.getElementById("date-display-text");
+    const dateDisplayWeek = document.getElementById("date-display-week");
+    const pickDateBtn = document.getElementById("pick-date-btn");
+
+    const resultDate = document.getElementById("result-date");
+    const resultWeather = document.getElementById("result-weather");
+    const resultTag = document.getElementById("result-tag");
+    const resultMeal = document.getElementById("result-meal");
+    const resultReason = document.getElementById("result-reason");
+    const resultMessage = document.getElementById("result-message");
+
+    let selectedWeather = "";
+    let selectedMeal = "";
+
+    function openDatePicker() {
+      if (typeof mealDate.showPicker === "function") {
+        mealDate.showPicker();
+      } else {
+        mealDate.focus();
+        mealDate.click();
+      }
+    }
+
+    function getTodayValue() {
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, "0");
+      const day = String(today.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    mealDate.addEventListener("focus", function () {
+      datePickerShell.classList.add("active");
+    });
+
+    mealDate.addEventListener("blur", function () {
+      datePickerShell.classList.remove("active");
+    });
+
+    mealDate.addEventListener("change", function () {
+      updateDateDisplay(mealDate.value || getTodayValue());
+    });
+
+    dateDisplayBtn.addEventListener("click", function (event) {
+      event.stopPropagation();
+      mealDate.value = getTodayValue();
+      updateDateDisplay(mealDate.value);
+      datePickerShell.classList.add("active");
+    });
+
+    pickDateBtn.addEventListener("click", function (event) {
+      event.stopPropagation();
+      openDatePicker();
+    });
+
+    const blessings = [
+      "好好吃饭，就是认真照顾今天的自己。愿你吃得满足，也带着好心情继续出发。",
+      "每一顿热气腾腾的饭，都是生活给你的温柔回应。愿你今天也被美味和好运照顾。",
+      "忙碌的日子也别忘了照顾胃和心情，认真吃饭的人，日子都会慢慢亮起来。",
+      "先把饭吃好，再去和生活过招。毕竟空着肚子的时候，连快乐都容易缺斤少两。",
+      "今天不一定事事顺利，但这顿饭可以先顺利入口。吃饱了，心情也会偷偷加分。",
+      "别小看一顿认真吃下去的饭，它可能就是你今天重新振作的第一步。",
+      "生活有时候像加班，但晚饭可以像放假。愿你今天这一口下去，烦恼自动退后。",
+      "今天也要记得按时吃饭，胃先开心了，人就没那么容易和世界闹别扭。",
+      "就算今天有点累，也别委屈自己的胃。吃饱这件事，本身就很有力量。",
+      "饭要一口一口吃，日子也要一步一步过。你现在愿意好好吃饭，就已经很棒了。",
+      "愿你今天吃到想吃的，也顺便把坏情绪一起咽下去，留一点好心情给明天。",
+      "如果今天只能完成一件特别重要的事，那就先把饭吃明白。毕竟英雄也得先补血。",
+      "别总想着扛，先想着吃。很多时候不是你不行，是你饿了。",
+      "愿你今天的饭菜热乎，心情松弛，连空气里都带一点被照顾的感觉。",
+      "吃饭不是任务，是给自己回血。愿你今天这顿饭，香得刚刚好，快乐也刚刚好。",
+      "认真吃饭的人，自带一点踏实的可爱。愿你今天被美食偏爱，也被生活善待。",
+      "希望你今天的胃口比烦恼大一点，饭香比压力重一点，笑意比疲惫多一点。"
+    ];
+
+    const allMeals = [
+      "火锅", "炒菜", "烤肉", "面食", "快餐", "粥类", "麻辣烫", "轻食",
+      "盖饭", "饺子", "砂锅", "汤饭", "汉堡", "炸鸡", "日料", "米线", "螺蛳粉", "披萨"
+    ];
+
+    const mealRules = {
+      寒冷: {
+        火锅: "天气偏冷，吃火锅最有氛围，热乎又解馋。",
+        面食: "寒冷的日子来一碗热面，暖胃又舒服。",
+        粥类: "气温偏低时，粥类温和顺口，适合想吃得舒服一点的时候。",
+        麻辣烫: "冷天配一份热腾腾的麻辣烫，满足感会来得很快。",
+        砂锅: "冷一点的天气很适合吃砂锅，热气足，吃完整个人都会暖起来。",
+        汤饭: "寒冷天气来一份热汤泡饭，暖胃又有饱足感。",
+        米线: "热乎的米线在冷天特别合适，既顺口也有温度。",
+        饺子: "天气冷的时候吃饺子很有家的感觉，简单但很舒服。",
+        default: ["火锅", "砂锅", "面食", "汤饭", "米线", "饺子"]
+      },
+      下雨: {
+        火锅: "下雨天和火锅很配，热气会让整个人都放松下来。",
+        面食: "雨天适合吃些热汤热面，简单但很治愈。",
+        粥类: "如果今天想吃得轻松一点，雨天的粥类会很贴心。",
+        砂锅: "雨天来一锅热乎乎的砂锅，很适合这种想躲进温暖里的时刻。",
+        汤饭: "下雨天适合带汤水的主食，汤饭会比干口食物更舒服。",
+        饺子: "雨天吃点热腾腾的饺子，既方便又很有安慰感。",
+        default: ["火锅", "砂锅", "面食", "汤饭", "粥类", "饺子"]
+      },
+      炎热: {
+        轻食: "天气热的时候，轻食更清爽，吃完身体负担也小一些。",
+        炒菜: "炎热天气里选清爽一点的炒菜，会更开胃也更舒服。",
+        快餐: "想简单解决一顿时，选清爽型快餐会比较省心。",
+        日料: "天气热的时候，日料这类清爽型选择通常会更容易入口。",
+        盖饭: "如果想吃主食又不想太复杂，盖饭会是比较稳妥的选择。",
+        汉堡: "炎热天气下想快速解决一顿，汉堡类简洁直接，也比较省时间。",
+        default: ["轻食", "炒菜", "日料", "盖饭", "汉堡", "快餐"]
+      },
+      晴天: {
+        烤肉: "晴天适合吃点开心又有氛围的，烤肉会让今天更有满足感。",
+        炒菜: "天气不错的时候，炒菜是稳妥又好搭配的选择。",
+        披萨: "晴天很适合吃点有分享感和快乐感的，披萨会让一餐更有仪式感。",
+        炸鸡: "好天气就适合奖励自己，炸鸡这种开心型选项会很提气。",
+        日料: "如果今天想吃得轻松一点，晴天配日料也很舒服。",
+        default: ["烤肉", "炒菜", "披萨", "炸鸡", "日料", "快餐"]
+      },
+      多云: {
+        炒菜: "多云天气很适合选一顿稳稳当当的家常味，炒菜通常不会出错。",
+        盖饭: "这种天气不冷不热，来一份盖饭会很省心，也很有饱足感。",
+        日料: "多云天适合吃点轻松但不寡淡的，日料会比较刚刚好。",
+        default: ["炒菜", "盖饭", "日料", "面食", "快餐"]
+      },
+      阴天: {
+        炒菜: "阴天适合来点踏实的家常味道，炒菜会让心情更安稳。",
+        面食: "有点沉沉的天气里，面食通常很容易给人安慰感。",
+        盖饭: "阴天里吃盖饭这类扎实一点的主食，通常会让人更有满足感。",
+        饺子: "想吃得简单又舒服时，饺子是阴天里很稳的一种选择。",
+        米线: "阴天来一份热米线，味道和温度都能让状态缓和一点。",
+        default: ["炒菜", "面食", "盖饭", "饺子", "米线", "快餐"]
+      },
+      刮风: {
+        烤肉: "风大的时候更适合吃些有满足感的，烤肉会是不错的奖励。",
+        火锅: "如果今天偏想吃热的，火锅也很适合这种天气。",
+        砂锅: "刮风天身体更想靠近热腾腾的食物，砂锅是很合适的选择。",
+        麻辣烫: "风大的天气里来一份麻辣烫，热度和香味都会让人很满足。",
+        螺蛳粉: "如果今天想吃点味道重、存在感强的，螺蛳粉也很适合这种天气。",
+        default: ["烤肉", "火锅", "砂锅", "麻辣烫", "螺蛳粉", "炒菜"]
+      },
+      下雪: {
+        火锅: "下雪天和火锅的组合几乎不用犹豫，热气和幸福感会一起冒出来。",
+        砂锅: "雪天最适合热乎乎的砂锅，捧在手里都觉得日子温柔了很多。",
+        汤饭: "外面冷的时候，来一份带汤的主食最能安抚身体。",
+        饺子: "下雪天吃饺子很有冬天的仪式感，简单却特别应景。",
+        default: ["火锅", "砂锅", "汤饭", "饺子", "面食"]
+      },
+      闷热: {
+        轻食: "闷热天最怕吃完更闷，轻食会让身体轻松一些。",
+        日料: "这种天气里，日料这类清爽型选择会更容易入口。",
+        炒菜: "如果想吃正餐，选偏清淡一点的炒菜会更舒服。",
+        default: ["轻食", "日料", "炒菜", "盖饭", "快餐"]
+      },
+      降温: {
+        面食: "一降温就容易想吃热的，面食是很稳妥的暖胃选择。",
+        火锅: "降温的时候最适合把热气腾腾安排上，火锅会很对味。",
+        麻辣烫: "突然变凉的天气里，麻辣烫这种热乎选择会让人迅速满足。",
+        default: ["面食", "火锅", "麻辣烫", "砂锅", "饺子"]
+      }
+    };
+
+    function setActiveButton(buttons, activeButton) {
+      buttons.forEach((button) => button.classList.remove("active"));
+      activeButton.classList.add("active");
+    }
+
+    weatherGrid.addEventListener("click", function (event) {
+      const button = event.target.closest("[data-weather]");
+      if (!button) return;
+      const buttons = weatherGrid.querySelectorAll("[data-weather]");
+      setActiveButton(buttons, button);
+      selectedWeather = button.dataset.weather;
+    });
+
+    mealGrid.addEventListener("click", function (event) {
+      const button = event.target.closest("[data-meal]");
+      if (!button) return;
+      const buttons = mealGrid.querySelectorAll("[data-meal]");
+      setActiveButton(buttons, button);
+      selectedMeal = button.dataset.meal;
+    });
+
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      if (Number.isNaN(date.getTime())) return dateString;
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function updateDateDisplay(dateString) {
+      const safeValue = dateString || getTodayValue();
+      const date = new Date(safeValue);
+      const weekMap = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+
+      if (Number.isNaN(date.getTime())) {
+        dateDisplayDay.textContent = "--";
+        dateDisplayText.textContent = safeValue;
+        dateDisplayWeek.textContent = "星期";
+        return;
+      }
+
+      dateDisplayDay.textContent = String(date.getDate()).padStart(2, "0");
+      dateDisplayText.textContent = formatDate(safeValue);
+      dateDisplayWeek.textContent = weekMap[date.getDay()];
+    }
+
+    function getRecommendation(weather, meal) {
+      const weatherRule = mealRules[weather];
+      if (!weatherRule) {
+        return {
+          meal,
+          reason: `今天可以顺着自己的口味来，${meal} 也是个很不错的选择。`
+        };
+      }
+
+      if (weatherRule[meal]) {
+        return {
+          meal,
+          reason: weatherRule[meal]
+        };
+      }
+
+      const fallbackMeals = weatherRule.default || [meal];
+      const recommendedMeal = fallbackMeals[0];
+
+      return {
+        meal: recommendedMeal,
+        reason: `按照${weather}的体感，今天更推荐你吃${recommendedMeal}。你选的“${meal}”也不错，但${recommendedMeal}会更贴合今天的天气。`
+      };
+    }
+
+    function getBlessing(dateValue, weather, meal) {
+      const blessingIndex =
+        (dateValue + weather + meal)
+          .split("")
+          .reduce((sum, char) => sum + char.charCodeAt(0), 0) % blessings.length;
+      return blessings[blessingIndex];
+    }
+
+    function renderResult(dateValue, weather, meal, randomMode = false) {
+      const recommendation = getRecommendation(weather, meal);
+      resultDate.textContent = formatDate(dateValue);
+      resultWeather.textContent = weather;
+      resultTag.textContent = randomMode ? "随机推荐已生成" : "今日推荐已生成";
+      resultMeal.textContent = recommendation.meal;
+      resultReason.textContent = randomMode
+        ? `这次我帮你完全随机抽到了“${recommendation.meal}”。${recommendation.reason}`
+        : recommendation.reason;
+      resultMessage.textContent = getBlessing(dateValue, weather, meal);
+    }
+
+    generateBtn.addEventListener("click", function () {
+      if (!mealDate.value) {
+        errorMessage.textContent = "请先选择今日日期。";
+        return;
+      }
+
+      if (!selectedWeather) {
+        errorMessage.textContent = "请先选择天气情况。";
+        return;
+      }
+
+      if (!selectedMeal) {
+        errorMessage.textContent = "请先选择想吃的类型。";
+        return;
+      }
+
+      errorMessage.textContent = "";
+
+      renderResult(mealDate.value, selectedWeather, selectedMeal);
+    });
+
+    randomBtn.addEventListener("click", function () {
+      if (!mealDate.value) {
+        errorMessage.textContent = "请先选择今日日期。";
+        return;
+      }
+
+      if (!selectedWeather) {
+        errorMessage.textContent = "请先选择天气情况。";
+        return;
+      }
+
+      errorMessage.textContent = "";
+
+      const randomMeal = allMeals[Math.floor(Math.random() * allMeals.length)];
+      selectedMeal = randomMeal;
+
+      mealGrid.querySelectorAll("[data-meal]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.meal === randomMeal);
+      });
+
+      renderResult(mealDate.value, selectedWeather, randomMeal, true);
+    });
+
+    resetBtn.addEventListener("click", function () {
+      mealDate.value = getTodayValue();
+      updateDateDisplay(mealDate.value);
+      selectedWeather = "";
+      selectedMeal = "";
+      errorMessage.textContent = "";
+
+      weatherGrid.querySelectorAll("[data-weather]").forEach((button) => {
+        button.classList.remove("active");
+      });
+
+      mealGrid.querySelectorAll("[data-meal]").forEach((button) => {
+        button.classList.remove("active");
+      });
+
+      resultDate.textContent = "-";
+      resultWeather.textContent = "-";
+      resultTag.textContent = "等待推荐";
+      resultMeal.textContent = "还没决定也没关系";
+      resultReason.textContent = "选好日期、天气和餐类后，点击左侧按钮，我会帮你推荐今天更适合吃什么。";
+      resultMessage.textContent = "好好吃饭，就是认真照顾今天的自己。愿你吃得满足，也带着好心情继续出发。";
+    });
+
+    mealDate.value = getTodayValue();
+    updateDateDisplay(mealDate.value);
+  </script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>今日塔罗指引 - 信息填写</title>
+  <style>
+    :root {
+      --bg-top: #091224;
+      --bg-bottom: #1b1038;
+      --panel: rgba(10, 16, 30, 0.76);
+      --panel-border: rgba(241, 211, 140, 0.24);
+      --text-main: #f8f1de;
+      --text-soft: #cfbfdc;
+      --accent: #f1d38c;
+      --accent-strong: #ffefb7;
+      --danger: #ff9d9d;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at top, rgba(255, 239, 183, 0.18), transparent 30%),
+        radial-gradient(circle at 20% 20%, rgba(135, 116, 255, 0.12), transparent 25%),
+        linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 20% 30%, rgba(255, 255, 255, 0.7), transparent 60%),
+        radial-gradient(1.5px 1.5px at 80% 20%, rgba(255, 255, 255, 0.65), transparent 60%),
+        radial-gradient(2px 2px at 40% 70%, rgba(255, 255, 255, 0.45), transparent 60%),
+        radial-gradient(1.5px 1.5px at 70% 80%, rgba(255, 255, 255, 0.55), transparent 60%),
+        radial-gradient(1px 1px at 55% 45%, rgba(255, 255, 255, 0.75), transparent 60%);
+      opacity: 0.9;
+    }
+
+    .page {
+      min-height: 100vh;
+      width: min(1100px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 42px 0 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .layout {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      animation: fade-up 0.7s ease both;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      padding: 30px;
+    }
+
+    .hero-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      width: fit-content;
+      padding: 6px 14px;
+      border: 1px solid rgba(241, 211, 140, 0.4);
+      border-radius: 999px;
+      color: var(--accent);
+      letter-spacing: 0.18em;
+      font-size: 12px;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    h1,
+    h2 {
+      margin: 16px 0 12px;
+      line-height: 1.12;
+    }
+
+    h1 {
+      font-size: clamp(34px, 6vw, 62px);
+    }
+
+    h2 {
+      font-size: clamp(28px, 4vw, 40px);
+    }
+
+    .lead,
+    .section-desc {
+      color: var(--text-soft);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .badge {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(241, 211, 140, 0.1);
+      border: 1px solid rgba(241, 211, 140, 0.16);
+      color: var(--accent-strong);
+      font-size: 13px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: var(--accent-strong);
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid rgba(241, 211, 140, 0.22);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: rgba(255, 239, 183, 0.72);
+      transform: translateY(-1px);
+      box-shadow: 0 0 0 4px rgba(255, 239, 183, 0.08);
+    }
+
+    select option {
+      color: #111;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 26px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 24px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    .primary {
+      color: #23163d;
+      background: linear-gradient(135deg, #f7e6a6, #f1d38c);
+      box-shadow: 0 14px 24px rgba(241, 211, 140, 0.22);
+    }
+
+    .error {
+      min-height: 24px;
+      color: var(--danger);
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    @keyframes fade-up {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .page {
+        width: min(100% - 20px, 1100px);
+        padding-top: 20px;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="layout">
+      <div class="panel hero-panel">
+        <span class="eyebrow">Page 1</span>
+        <h1>第一页，填写占卜信息</h1>
+        <p class="lead">请输入姓名、生日和想要占卜的方向。提交后会跳转到第二页 `result.html`，展示你的专属塔罗结果。</p>
+        <div class="badge-row">
+          <span class="badge">姓名输入</span>
+          <span class="badge">生日选择</span>
+          <span class="badge">方向占卜</span>
+          <span class="badge">独立结果页</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>开始占卜</h2>
+        <p class="section-desc">请保持问题专注，选择你现在最想获得答案的方向。当前版本不保存到服务器，仅通过浏览器会话传递到第二页。</p>
+
+        <form id="tarot-form">
+          <div class="field">
+            <label for="name">姓名</label>
+            <input id="name" name="name" type="text" placeholder="请输入你的姓名">
+          </div>
+
+          <div class="field">
+            <label for="birthday">生日</label>
+            <input id="birthday" name="birthday" type="date">
+          </div>
+
+          <div class="field">
+            <label for="direction">要算的方向</label>
+            <select id="direction" name="direction">
+              <option value="">请选择占卜方向</option>
+              <option value="爱情">爱情</option>
+              <option value="事业">事业</option>
+              <option value="财运">财运</option>
+              <option value="学业">学业</option>
+              <option value="健康">健康</option>
+              <option value="综合运势">综合运势</option>
+            </select>
+          </div>
+
+          <div class="actions">
+            <button class="primary" type="submit">前往第二页查看结果</button>
+          </div>
+          <div class="error" id="error-message"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("tarot-form");
+    const errorMessage = document.getElementById("error-message");
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const birthday = document.getElementById("birthday").value;
+      const direction = document.getElementById("direction").value;
+
+      if (!name || !birthday || !direction) {
+        errorMessage.textContent = "请完整填写姓名、生日和占卜方向后再继续。";
+        return;
+      }
+
+      errorMessage.textContent = "";
+
+      sessionStorage.setItem(
+        "tarotFormData",
+        JSON.stringify({ name, birthday, direction })
+      );
+
+      window.location.href = "./result.html";
+    });
+  </script>
+</body>
+</html>

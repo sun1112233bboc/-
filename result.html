@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>今日塔罗指引 - 占卜结果</title>
+  <style>
+    :root {
+      --bg-top: #091224;
+      --bg-bottom: #1b1038;
+      --panel: rgba(10, 16, 30, 0.76);
+      --panel-border: rgba(241, 211, 140, 0.24);
+      --text-main: #f8f1de;
+      --text-soft: #cfbfdc;
+      --accent: #f1d38c;
+      --accent-strong: #ffefb7;
+      --danger: #ff9d9d;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at top, rgba(255, 239, 183, 0.18), transparent 30%),
+        radial-gradient(circle at 20% 20%, rgba(135, 116, 255, 0.12), transparent 25%),
+        linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 20% 30%, rgba(255, 255, 255, 0.7), transparent 60%),
+        radial-gradient(1.5px 1.5px at 80% 20%, rgba(255, 255, 255, 0.65), transparent 60%),
+        radial-gradient(2px 2px at 40% 70%, rgba(255, 255, 255, 0.45), transparent 60%),
+        radial-gradient(1.5px 1.5px at 70% 80%, rgba(255, 255, 255, 0.55), transparent 60%),
+        radial-gradient(1px 1px at 55% 45%, rgba(255, 255, 255, 0.75), transparent 60%);
+      opacity: 0.9;
+    }
+
+    .page {
+      min-height: 100vh;
+      width: min(860px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 42px 0 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .panel {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      padding: 30px;
+      animation: fade-up 0.7s ease both;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      width: fit-content;
+      padding: 6px 14px;
+      border: 1px solid rgba(241, 211, 140, 0.4);
+      border-radius: 999px;
+      color: var(--accent);
+      letter-spacing: 0.18em;
+      font-size: 12px;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    h1 {
+      margin: 16px 0 12px;
+      line-height: 1.12;
+      font-size: clamp(30px, 5vw, 44px);
+    }
+
+    .desc,
+    .empty-state,
+    .result-copy,
+    .tips {
+      line-height: 1.8;
+    }
+
+    .desc,
+    .empty-state {
+      color: var(--text-soft);
+      font-size: 15px;
+    }
+
+    .result-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 20px 0 22px;
+    }
+
+    .meta-item {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .meta-item span {
+      display: block;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 8px;
+      letter-spacing: 0.08em;
+    }
+
+    .card-name {
+      margin: 8px 0 10px;
+      font-size: 36px;
+      color: var(--accent-strong);
+    }
+
+    .keywords {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(241, 211, 140, 0.14);
+      color: var(--accent-strong);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .tips {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-left: 3px solid var(--accent);
+      background: rgba(241, 211, 140, 0.08);
+      border-radius: 0 16px 16px 0;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 26px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 24px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    .primary {
+      color: #23163d;
+      background: linear-gradient(135deg, #f7e6a6, #f1d38c);
+      box-shadow: 0 14px 24px rgba(241, 211, 140, 0.22);
+    }
+
+    .secondary {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @keyframes fade-up {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .page {
+        width: min(100% - 20px, 860px);
+        padding-top: 20px;
+      }
+
+      .panel {
+        padding: 22px;
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .result-meta {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="panel">
+      <div class="header">
+        <div>
+          <span class="eyebrow">Page 2</span>
+          <h1>第二页，塔罗结果已生成</h1>
+          <p class="desc">这里展示根据第一页信息生成的专属塔罗结果。</p>
+        </div>
+        <button class="secondary" type="button" id="back-btn">返回第一页</button>
+      </div>
+
+      <div id="empty-state" class="empty-state hidden">
+        没有检测到第一页提交的信息，请先返回第一页填写后再查看结果。
+      </div>
+
+      <div id="result-content" class="hidden">
+        <div class="result-meta">
+          <div class="meta-item">
+            <span>姓名</span>
+            <strong id="result-name">-</strong>
+          </div>
+          <div class="meta-item">
+            <span>生日</span>
+            <strong id="result-birthday">-</strong>
+          </div>
+          <div class="meta-item">
+            <span>占卜方向</span>
+            <strong id="result-direction">-</strong>
+          </div>
+          <div class="meta-item">
+            <span>状态</span>
+            <strong>今日指引已揭晓</strong>
+          </div>
+        </div>
+
+        <p class="desc">你的专属塔罗牌</p>
+        <h2 class="card-name" id="card-name">星星</h2>
+        <div class="keywords" id="card-keywords">希望 / 治愈 / 信念</div>
+        <div class="result-copy" id="card-meaning"></div>
+        <div class="tips" id="card-advice"></div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" type="button" id="again-btn">重新填写并抽牌</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const tarotCards = [
+      {
+        name: "愚者",
+        keywords: "开始 / 勇气 / 新旅程",
+        meaning: "这张牌意味着新的起点正在向你展开。你也许还看不清前路，但只要愿意迈出第一步，就会打开新的可能性。",
+        advice: "建议：放下过度顾虑，允许自己尝试一个你真正想做的方向。"
+      },
+      {
+        name: "魔术师",
+        keywords: "行动 / 资源 / 创造",
+        meaning: "你手中其实已经具备实现目标的条件。现在更重要的是整合资源、明确目标，并把想法落到行动中。",
+        advice: "建议：别再等待完美时机，把注意力放到你现在能做的第一件事上。"
+      },
+      {
+        name: "女祭司",
+        keywords: "直觉 / 洞察 / 内在答案",
+        meaning: "这张牌提醒你，答案未必都来自外界。很多事情需要你先安静下来，听见自己真实的判断和感受。",
+        advice: "建议：降低外界噪音，相信你的直觉，它正在给你正确的提醒。"
+      },
+      {
+        name: "恋人",
+        keywords: "关系 / 选择 / 连接",
+        meaning: "这张牌强调人与人之间的联结，也象征一次重要选择。你需要从内心真正认同的方向作出决定。",
+        advice: "建议：看清你真正珍视的关系与价值，不要只凭一时情绪作判断。"
+      },
+      {
+        name: "战车",
+        keywords: "推进 / 控制 / 胜利",
+        meaning: "你正在迎来一段需要自我掌控的时期。只要目标清晰，并保持执行力，就有很大机会实现突破。",
+        advice: "建议：保持节奏和专注，不被杂音打断，你会看到阶段性的成果。"
+      },
+      {
+        name: "命运之轮",
+        keywords: "转机 / 变化 / 机会",
+        meaning: "环境正在发生变化，事情的走向也在悄悄调整。这既可能带来不确定，也可能带来新的机遇。",
+        advice: "建议：顺势而为，及时调整策略，不要用旧方法应对新的局面。"
+      },
+      {
+        name: "星星",
+        keywords: "希望 / 治愈 / 信念",
+        meaning: "这是一张很温柔的牌。它表示你正在从压力中慢慢恢复，未来仍然值得期待，内心的愿望也有机会被看见。",
+        advice: "建议：保持信念，给自己一点时间，你正在朝好的方向修复和靠近。"
+      },
+      {
+        name: "月亮",
+        keywords: "情绪 / 迷雾 / 潜意识",
+        meaning: "当前局势可能还不够明朗，情绪也容易放大你的不安。你需要分辨直觉与恐惧，避免被表象带偏。",
+        advice: "建议：遇事先缓一缓，不急着定论，等信息更清晰时再作决定。"
+      },
+      {
+        name: "太阳",
+        keywords: "清晰 / 成功 / 能量",
+        meaning: "这张牌象征积极、明朗和进展。你的方向正在逐渐变得清楚，事情也更容易迎来正向结果。",
+        advice: "建议：大胆表达、主动争取，你的状态比你想象中更有优势。"
+      },
+      {
+        name: "世界",
+        keywords: "完成 / 收获 / 圆满",
+        meaning: "你正在接近一个阶段性成果，之前的努力有望被整合并开花结果。这也是为下一阶段做准备的时刻。",
+        advice: "建议：先好好收尾和复盘，再带着经验开启下一段新的旅程。"
+      }
+    ];
+
+    const backBtn = document.getElementById("back-btn");
+    const againBtn = document.getElementById("again-btn");
+    const emptyState = document.getElementById("empty-state");
+    const resultContent = document.getElementById("result-content");
+
+    const resultName = document.getElementById("result-name");
+    const resultBirthday = document.getElementById("result-birthday");
+    const resultDirection = document.getElementById("result-direction");
+    const cardName = document.getElementById("card-name");
+    const cardKeywords = document.getElementById("card-keywords");
+    const cardMeaning = document.getElementById("card-meaning");
+    const cardAdvice = document.getElementById("card-advice");
+
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      if (Number.isNaN(date.getTime())) return dateString;
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function pickCard(name, birthday, direction) {
+      const seed = `${name}${birthday}${direction}`
+        .split("")
+        .reduce((total, char) => total + char.charCodeAt(0), 0);
+      return tarotCards[seed % tarotCards.length];
+    }
+
+    function goBack() {
+      window.location.href = "./index.html";
+    }
+
+    backBtn.addEventListener("click", goBack);
+    againBtn.addEventListener("click", goBack);
+
+    const storedData = sessionStorage.getItem("tarotFormData");
+
+    if (!storedData) {
+      emptyState.classList.remove("hidden");
+    } else {
+      const formData = JSON.parse(storedData);
+      const card = pickCard(formData.name, formData.birthday, formData.direction);
+
+      resultName.textContent = formData.name;
+      resultBirthday.textContent = formatDate(formData.birthday);
+      resultDirection.textContent = formData.direction;
+      cardName.textContent = card.name;
+      cardKeywords.textContent = card.keywords;
+      cardMeaning.textContent = `${formData.name}，在“${formData.direction}”这个方向上，${card.meaning}`;
+      cardAdvice.textContent = card.advice;
+
+      resultContent.classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
